@@ -3,15 +3,16 @@
 {% block content %}
 <section class="page-heading">
   <div><p class="eyebrow">NETWORK OPERATIONS</p><h2>Monitoring Dashboard</h2><p class="muted">Overview of registered network devices.</p></div>
-  <div class="dashboard-date">SNMS-VT-2026</div>
+  <a class="button primary" href="{{ url_for('add_device') }}">+ Register Device</a>
 </section>
 
 <section class="stats-grid" aria-label="Network statistics">
-  <div class="stat-card"><p>Total Devices</p><h3>{{ stats.total_devices }}</h3></div>
-  <div class="stat-card online-card"><p>Online</p><h3>{{ stats.online_devices }}</h3></div>
-  <div class="stat-card offline-card"><p>No Response</p><h3>{{ stats.no_response_devices }}</h3></div>
-  <div class="stat-card unknown-card"><p>Unknown</p><h3>{{ stats.unknown_devices }}</h3></div>
-  <div class="stat-card"><p>Average Response Time</p><h3>{% if stats.average_response_ms is not none %}{{ '%.2f'|format(stats.average_response_ms) }} ms{% else %}--{% endif %}</h3></div>
+  <div class="stat-card"><p>Total Devices</p><h3 id="totalDevicesValue">{{ stats.total_devices }}</h3></div>
+  <div class="stat-card"><p>Monitoring Active</p><h3 id="activeDevicesValue">{{ stats.active_devices }}</h3></div>
+  <div class="stat-card online-card"><p>Online</p><h3 id="onlineDevicesValue">{{ stats.online_devices }}</h3></div>
+  <div class="stat-card offline-card"><p>No Response</p><h3 id="noResponseDevicesValue">{{ stats.no_response_devices }}</h3></div>
+  <div class="stat-card unknown-card"><p>Unknown</p><h3 id="unknownDevicesValue">{{ stats.unknown_devices }}</h3></div>
+  <div class="stat-card"><p>Average Response Time</p><h3 id="averageResponseValue">{% if stats.average_response_ms is not none %}{{ '%.2f'|format(stats.average_response_ms) }} ms{% else %}--{% endif %}</h3></div>
 </section>
 
 <section class="panel">
@@ -31,6 +32,38 @@
   </tbody></table></div>
 </section>
 
-<section class="panel system-panel"><h3>System Information</h3><p>This application is running as a local development prototype. Automatic device monitoring will be added in a later stage.</p><p><strong>ICMP limitation:</strong> A device that does not respond to ping may still be working if a firewall blocks ICMP. The system records “No response,” not confirmed physical downtime.</p></section>
+<section class="dashboard-charts" aria-label="Monitoring charts">
+  <div class="panel chart-panel">
+    <div class="panel-heading">
+      <h3>Device Status Distribution</h3>
+      <p class="muted">Current status of registered devices.</p>
+    </div>
+    <div class="chart-container">
+      <canvas id="deviceStatusChart" aria-label="Device status distribution chart"></canvas>
+    </div>
+    <p id="deviceStatusEmpty" class="chart-empty-message" hidden>No devices are registered yet.</p>
+  </div>
+
+  <div class="panel chart-panel">
+    <div class="panel-heading">
+      <h3>Recent Response Times</h3>
+      <p class="muted">Latest successful checks with response-time data.</p>
+    </div>
+    <div class="chart-container">
+      <canvas id="responseTimeChart" aria-label="Recent response times chart"></canvas>
+    </div>
+    <p id="responseTimeEmpty" class="chart-empty-message" hidden>No successful response-time checks are available yet.</p>
+  </div>
+</section>
+
+<p id="chartUpdateStatus" class="muted chart-update-status" role="status" aria-live="polite">
+  Loading monitoring charts...
+</p>
+
+<section class="panel system-panel"><h3>System Information</h3><p>This application is running as a local development prototype. Monitoring checks are collected for active registered devices.</p><p><strong>ICMP limitation:</strong> A device that does not respond to ping may still be working if a firewall blocks ICMP. The system records “No response,” not confirmed physical downtime.</p></section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard-charts.js') }}" defer></script>
+{% endblock %}

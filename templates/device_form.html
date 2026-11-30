@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | SNMS-VT-2026{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">DEVICE INVENTORY</p>
+    <h2>{{ page_title }}</h2>
+    <p class="muted">Enter the details of an authorised device.</p>
+  </div>
+  <a href="{{ url_for('devices') }}">Back to devices</a>
+</section>
+
+<section class="panel form-panel">
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-field">
+      <label for="device_name">Device name *</label>
+      <input id="device_name" name="device_name" type="text" maxlength="100" required
+             value="{{ device.device_name or '' }}" placeholder="e.g. Test Router">
+    </div>
+
+    <div class="form-field">
+      <label for="ip_address">IP address *</label>
+      <input id="ip_address" name="ip_address" type="text" maxlength="45" required
+             value="{{ device.ip_address or '' }}" placeholder="e.g. 192.168.1.1">
+      <small>IPv4 and IPv6 are supported. Duplicate addresses are rejected.</small>
+    </div>
+
+    <div class="form-field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" maxlength="255" rows="3">{{ device.description or '' }}</textarea>
+    </div>
+
+    <button class="button primary" type="submit">{{ submit_label }}</button>
+    <a class="button secondary" href="{{ url_for('devices') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

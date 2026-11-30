@@ -9,9 +9,23 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">VT</span><span>Velma Telcom <small>Network Monitoring System</small></span></a>
+    <nav class="topbar-nav" aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('devices') }}">Devices</a>
+      <a href="{{ url_for('reports') }}">Reports</a>
+    </nav>
     <span class="environment"><span class="dot"></span> Local application</span>
   </header>
   <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages" role="status">
+          {% for category, message in messages %}
+            <p class="flash-message {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
   <footer>SNMS-VT-2026 <span>·</span> Velma Telcom Network Monitoring System</footer>

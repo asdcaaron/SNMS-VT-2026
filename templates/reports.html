@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Reports | SNMS-VT-2026{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">SYSTEM REPORTING</p>
+    <h2>Monitoring Reports</h2>
+    <p class="muted">Summary of recorded monitoring activity for registered devices.</p>
+  </div>
+  <a class="button primary" href="{{ url_for('export_report') }}">Download CSV Report</a>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <h3>Device Monitoring Summary</h3>
+    <p class="muted">Statistics are calculated from saved monitoring checks.</p>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Device</th><th>IP Address</th><th>Total Checks</th>
+          <th>Successful</th><th>No Response</th><th>Observed Availability</th>
+          <th>Average Response</th><th>History</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in report_devices %}
+          <tr>
+            <td>{{ item.device.device_name }}</td>
+            <td>{{ item.device.ip_address }}</td>
+            <td>{{ item.total }}</td>
+            <td>{{ item.online }}</td>
+            <td>{{ item.no_response }}</td>
+            <td>{% if item.availability is not none %}{{ '%.2f'|format(item.availability) }}%{% else %}--{% endif %}</td>
+            <td>{% if item.average_response is not none %}{{ '%.2f'|format(item.average_response) }} ms{% else %}--{% endif %}</td>
+            <td><a class="text-link" href="{{ url_for('device_history', device_id=item.device.id) }}">View History</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty-state">No registered devices found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel system-panel">
+  <h3>Report Interpretation</h3>
+  <p>Observed availability is the percentage of recorded checks that returned an ICMP response. It is not proof of continuous device availability.</p>
+  <p>The CSV export contains individual monitoring records, including timestamps, response times, and error messages.</p>
+</section>
+{% endblock %}

@@ -1,6 +1,6 @@
 # SNMS-VT-2026
 
-Design and Implementation of a Small Network Monitoring System for Velma Telcom. This first deliverable provides a localhost-only Flask app, automatically created SQLite tables, a database-backed dashboard, and a database health endpoint. Device registration and active monitoring are subsequent steps.
+Design and Implementation of a Small Network Monitoring System for Velma Telcom. This localhost-only Flask app provides device inventory management, ICMP monitoring, per-device history and availability summaries, downloadable CSV reports, and live dashboard charts.
 
 ## Requirements
 
@@ -22,27 +22,30 @@ Copy-Item .env.example .env
 python app.py
 ```
 
-Open <http://127.0.0.1:5000/>. The app binds to localhost only. If PowerShell blocks virtual environment activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that PowerShell window and activate again.
+Open <http://127.0.0.1:5000/>. The app binds to localhost only and starts ICMP monitoring when launched with `python app.py`. The worker checks active registered devices immediately, then waits the configured interval (60 seconds by default). The dashboard retrieves chart data from `/api/monitoring-data` and refreshes it every 30 seconds. Chart.js is loaded from jsDelivr, so an internet connection is required to draw the charts. For manual monitoring execution, use `.\.venv\Scripts\python.exe -c "from app import app; from monitor import run_monitor_cycle; run_monitor_cycle(app)"`. If PowerShell blocks virtual environment activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that PowerShell window and activate again.
 
-The application creates `instance/monitoring.db` and its three empty tables (`devices`, `monitoring_checks`, `connectivity_events`) when it starts. Visit <http://127.0.0.1:5000/health> to run a database connectivity check. No monitoring records or devices are fabricated. Do not monitor devices unless you are authorized to test them. The next implementation step is device inventory and management.
+The application creates `instance/monitoring.db` and its three tables (`devices`, `monitoring_checks`, `connectivity_events`) when it starts. Visit <http://127.0.0.1:5000/health> to run a database connectivity check. Register and manage authorised devices at <http://127.0.0.1:5000/devices>, and view summaries at <http://127.0.0.1:5000/reports>. Each device's history shows its latest 200 checks and statistics across all saved checks. The report summary calculates observed availability as successful responses divided by all recorded checks; devices without checks show no percentage. CSV export includes individual monitoring records. The monitoring worker pings only active registered IPs, stores every check and records connectivity events only when observed status changes. A failed ping means no response, not confirmed physical downtime; a firewall may block ICMP. Deleting a device also removes its associated monitoring checks and connectivity events. No monitoring records or devices are fabricated. Do not monitor devices unless you are authorized to test them.
 
 ## Project layout
 
 ```text
-app.py                 Flask application factory, dashboard, and health route
+app.py                 Flask application factory, dashboard, health route, and worker startup
 config.py              Environment-based configuration with .env loading
 models.py              Device, monitoring check, and connectivity event tables
+monitor.py             ICMP ping service and repeating monitoring worker
 requirements.txt       Python dependencies
 .env.example           Local configuration template
-templates/             Base layout and database-backed dashboard
-static/css/            Dashboard styles
-static/js/              Dashboard script placeholder
+templates/             Base layout, dashboard, device management, history, and reports
+static/css/            Dashboard and chart styles
+static/js/             Dashboard and chart refresh scripts
 instance/              Generated SQLite database (ignored by Git)
 ```
 
 ## Current scope
 
-This foundation does not yet perform ping checks or claim test results. The dashboard reads actual values from SQLite and remains empty until records are added by future features. ICMP non-response can reflect firewall policy, so status labels describe observations rather than assert physical downtime. See the supplied Project Execution Guide for the full planned implementation sequence.
+The dashboard, history pages, and reports display actual values from SQLite. Dashboard charts use the latest 30 successful checks with response times; summary cards and charts refresh every 30 seconds. ICMP non-response can reflect firewall policy, so status labels describe observations rather than assert physical downtime. Monitoring is limited to devices explicitly registered in the database and currently marked active. See the supplied Project Execution Guide for the full planned implementation sequence.
+
+Run the device-management, monitoring, and reporting tests with `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`. Monitoring tests mock subprocess calls and do not send network probes.
 
 ## Foundation verification record
 

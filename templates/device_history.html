@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Monitoring History | SNMS-VT-2026{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">MONITORING HISTORY</p>
+    <h2>{{ device.device_name }}</h2>
+    <p class="muted">IP Address: {{ device.ip_address }}</p>
+  </div>
+  <a class="button secondary" href="{{ url_for('devices') }}">Back to Devices</a>
+</section>
+
+<section class="stats-grid" aria-label="Device monitoring statistics">
+  <div class="stat-card"><p>Total Checks</p><h3>{{ total_checks }}</h3></div>
+  <div class="stat-card online-card"><p>Successful Checks</p><h3>{{ successful_checks }}</h3></div>
+  <div class="stat-card offline-card"><p>No Response</p><h3>{{ no_response_checks }}</h3></div>
+  <div class="stat-card">
+    <p>Observed Availability</p>
+    <h3>{% if availability is not none %}{{ '%.2f'|format(availability) }}%{% else %}--{% endif %}</h3>
+  </div>
+  <div class="stat-card">
+    <p>Average Response Time</p>
+    <h3>{% if average_response is not none %}{{ '%.2f'|format(average_response) }} ms{% else %}--{% endif %}</h3>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <h3>Monitoring Records</h3>
+    <p class="muted">Showing the latest {{ checks|length }} records.</p>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Timestamp</th><th>Status</th><th>Response Time</th><th>Error Details</th></tr>
+      </thead>
+      <tbody>
+        {% for check in checks %}
+          <tr>
+            <td>{{ check.checked_at }}</td>
+            <td><span class="status-badge {{ check.status }}">{{ check.status.replace('_', ' ') }}</span></td>
+            <td>{% if check.response_time_ms is not none %}{{ '%.2f'|format(check.response_time_ms) }} ms{% else %}--{% endif %}</td>
+            <td>{{ check.error_message or '--' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty-state">No monitoring records available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
